@@ -55,6 +55,7 @@ public :
     unsigned int nmax = 10;
     while ( error > accuracy_ && steps_ < nmax ){
       std::cout << "step " << steps_ << std::endl;
+      reset_psi();   // save current psi_ into psi_new_ so relative_error() can compare
       two_grid(get_h(), get_psi(), get_rho());
       inc_steps();
       error = relative_error();
@@ -137,9 +138,10 @@ public :
 
     for (int i = 1; i <= L_; i++)
       for (int j = 1; j <= L_; j++) {
-        if (psi_new_[i][j] != 0.0)
+        // psi_ = current solution, psi_new_ = copy saved before this cycle
+        if (psi_[i][j] != 0.0)
           if (psi_new_[i][j] != psi_[i][j]) {
-            error += std::fabs(1 - psi_[i][j] / psi_new_[i][j]);
+            error += std::fabs(1 - psi_new_[i][j] / psi_[i][j]);
             ++n;
           }
       }
